@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FINTECH INSIGHT — Dashboard & Simulasi</title>
+<style>
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#182230;background:#f4f7fb}
+*{box-sizing:border-box}body{margin:0}.wrap{max-width:1250px;margin:auto;padding:22px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.brand{display:flex;gap:12px;align-items:center}.logo{width:46px;height:46px;border-radius:14px;background:#102a43;color:white;display:grid;place-items:center;font-weight:800}
+h1{font-size:23px;margin:0}h2{font-size:18px;margin:0 0 12px}small,.muted{color:#667085}
+.panel,.stat{background:white;border:1px solid #e5eaf0;border-radius:16px;padding:17px;box-shadow:0 4px 18px #142b4a08;margin-bottom:15px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:15px}.stat b{display:block;font-size:21px;margin-top:8px;overflow-wrap:anywhere}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+input,select,textarea{width:100%;border:1px solid #d0d5dd;border-radius:9px;padding:10px;font:inherit;background:white;color:#182230}
+textarea{min-height:135px;resize:vertical}.field{margin:10px 0}.field label{display:block;font-size:12px;color:#667085;margin-bottom:5px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.btn{border:0;border-radius:9px;padding:10px 14px;background:#176b52;color:white;font-weight:700;cursor:pointer}.btn.secondary{background:#eaf2ef;color:#176b52}.btn.warn{background:#fff3e8;color:#9a4b00}.btn.danger{background:#b42318;color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.msg{margin-top:10px;padding:10px;border-radius:9px;background:#f2f4f7;font-size:13px;white-space:pre-wrap}.error{background:#fff0f0;color:#a12a2a}.success{background:#eaf8ef;color:#176b39}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px;min-width:760px}th,td{text-align:left;padding:8px;border-bottom:1px solid #edf0f3;vertical-align:middle}th{color:#667085;background:#f8fafc;white-space:nowrap}td input,td select{min-width:90px;padding:7px;font-size:12px}
+.pill{display:inline-block;border-radius:99px;padding:4px 8px;background:#eef2f6;font-size:11px}.pill.galbay{background:#fff0f0;color:#a12a2a}.pill.paid{background:#eaf8ef;color:#176b39}
+.progress{height:12px;border-radius:20px;background:#e8edf3;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:#16835d;width:0}
+.note{font-size:12px;color:#667085;line-height:1.5;margin-top:10px}.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.nav a{background:#fff;border:1px solid #e5eaf0;padding:8px 11px;border-radius:9px;text-decoration:none;color:#176b52;font-size:13px;font-weight:650}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.wrap{padding:12px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start}}
+@media print{.nav,.actions,button,#loginPanel{display:none!important}.wrap{max-width:none;padding:0}.panel,.stat{box-shadow:none}}
+</style>
+</head>
+<body><main class="wrap">
+<header><div class="brand"><div class="logo">FI</div><div><h1>FINTECH INSIGHT</h1><small>Dashboard peminjam · Target modal · Simulasi PUTAR/BACK</small></div></div><span class="pill">Admin</span></header>
+
+<section class="panel" id="loginPanel">
+<h2>Login admin</h2><div class="field"><label>Password admin Vercel</label><input id="password" type="password" placeholder="Masukkan FINTECH_ADMIN_PASSWORD"></div>
+<div class="actions"><button class="btn" id="connectBtn">Hubungkan database</button></div><div id="loginMsg" class="msg">Masukkan password admin untuk membuka data Supabase.</div>
+</section>
+
+<nav class="nav"><a href="#overview">Ringkasan</a><a href="#target">Target</a><a href="#input">Input Gemini</a><a href="#borrowers">Data & Galbay</a><a href="#simulation">Simulasi Rp400 Juta</a></nav>
+
+<section class="stats" id="overview">
+<div class="stat"><small>Total peminjam</small><b id="sCount">—</b></div>
+<div class="stat"><small>Total pokok pinjaman</small><b id="sPrincipal">—</b></div>
+<div class="stat"><small>Jumlah galbay</small><b id="sBad">—</b></div>
+<div class="stat"><small>Estimasi tagihan galbay + bunga</small><b id="sLoss">—</b></div>
+<div class="stat"><small>Proyeksi modal akhir</small><b id="sFinal">—</b></div>
+</section>
+
+<section class="panel" id="target">
+<h2>Target keuangan & pengaturan simulasi</h2>
+<div class="grid">
+<div class="field"><label>Target modal (Rp)</label><input id="targetAmount" type="number" min="0" value="400000000"></div>
+<div class="field"><label>Modal awal (Rp)</label><input id="initialCapital" type="number" min="0" value="2825000"></div>
+<div class="field"><label>Pinjaman per orang (Rp)</label><input id="loanPerPerson" type="number" min="1" value="200000"></div>
+<div class="field"><label>BACK per orang (Rp)</label><input id="backPerPerson" type="number" min="0" value="300000"></div>
+<div class="field"><label>Tanggal PUTAR pertama</label><input id="startDate" type="date" value="2026-12-04"></div>
+<div class="field"><label>Jumlah putaran</label><input id="cycles" type="number" min="1" max="40" value="14"></div>
+<div class="field"><label>Tanggal potongan pertama</label><input id="deductionOneDate" type="date" value="2026-12-06"></div>
+<div class="field"><label>Potongan pertama (Rp)</label><input id="deductionOneAmount" type="number" min="0" value="500000"></div>
+<div class="field"><label>Tanggal potongan kedua</label><input id="deductionTwoDate" type="date" value="2026-12-10"></div>
+<div class="field"><label>Potongan kedua (Rp)</label><input id="deductionTwoAmount" type="number" min="0" value="3500000"></div>
+<div class="field"><label>Nama jadwal tambahan</label><input id="extraLabel" type="text" value="PNC"></div>
+<div class="field"><label>Tanggal PNC tambahan</label><input id="extraPncDate" type="date" value="2026-12-02"></div>
+<div class="field"><label>Tanggal BACK tambahan</label><input id="extraBackDate" type="date" value="2026-12-04"></div>
+</div>
+<div class="actions"><button class="btn" id="saveSettings">Simpan target & pengaturan</button><button class="btn secondary" id="recalc">Hitung ulang simulasi</button><button class="btn secondary" onclick="window.print()">Cetak / PDF</button></div>
+<div id="settingsMsg" class="msg">Target awal Rp400.000.000. Pengaturan dapat diubah dan disimpan ke Supabase.</div>
+<div style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>Progress target</b><b id="targetProgressText">0%</b></div><div class="progress"><span id="targetProgressBar"></span></div><small id="targetStatus">Belum dihitung</small></div>
+</section>
+
+<div class="layout">
+<section class="panel" id="input">
+<h2>Input daftar dengan Gemini AI</h2><p class="muted" style="font-size:12px">Tempel daftar dari WhatsApp/catatan. AI membaca nama dan nominal; selalu periksa hasil sebelum menyimpan.</p>
+<div class="field"><label>Daftar pinjaman</label><textarea id="source" placeholder="PNC 4 Desember 2026&#10;1. Andi 150&#10;2. Budi 75&#10;3. Rina 200"></textarea></div>
+<div class="actions"><button class="btn" id="parseBtn">Baca dengan Gemini</button></div><div id="parseMsg" class="msg">Nominal 150 dibaca Rp150.000 jika AMOUNT_UNIT=thousand.</div>
+</section>
+<section class="panel">
+<h2>Pratinjau sebelum disimpan</h2><div class="scroll" id="preview" class="muted">Belum ada data.</div>
+<div class="actions"><button class="btn" id="saveRows" disabled>Konfirmasi & simpan ke Supabase</button></div><div id="saveMsg" class="msg">Data belum disimpan.</div>
+</section>
+</div>
+
+<section class="panel" id="borrowers">
+<h2>Data peminjam & edit status galbay</h2>
+<p class="muted" style="font-size:12px">Ubah nama, pokok, tanggal, bunga, dan status langsung pada tabel. Pilih “Galbay” untuk menandai gagal bayar, lalu tekan Simpan pada baris tersebut.</p>
+<div class="actions"><button class="btn secondary" id="reloadRecords">Muat ulang data</button><button class="btn danger" id="deleteAllRecords">HAPUS TOTAL DATA</button></div>
+<div class="scroll" id="records"><span class="muted">Login untuk memuat data.</span></div>
+<div id="recordsMsg" class="msg">Perubahan harus disimpan per baris. Tombol HAPUS TOTAL akan menghapus seluruh data peminjam dan riwayat impor, tetapi tidak menghapus pengaturan target/simulasi.</div>
+</section>
+
+<section class="panel" id="simulation">
+<h2>Simulasi tanggal PUTAR & BACK — target Rp400 juta</h2>
+<p class="muted" style="font-size:12px">Sisa modal ikut ke putaran berikutnya. Jumlah penerima = pembulatan ke bawah modal dibagi pinjaman per orang. Hasil BACK = jumlah penerima × BACK per orang.</p>
+<div class="scroll" id="schedule"></div>
+<div id="simulationNote" class="note"></div>
+</section>
+<footer class="note">FINTECH INSIGHT adalah alat pencatatan dan simulasi. Estimasi tagihan galbay bukan kerugian akuntansi final. Pastikan semua angka, bunga, dan status diverifikasi sebelum digunakan. API rahasia hanya disimpan di Environment Variables Vercel.</footer>
+</main>
+<script>
+let adminPassword="", parsed=null, records=[], settings=null;
+const $=id=>document.getElementById(id);
+const rupiah=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n||0));
+const headers=()=>({"Content-Type":"application/json","x-fintech-admin":adminPassword});
+const msg=(id,t,kind="")=>{$(id).className="msg "+kind;$(id).textContent=t;};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function val(id){return $(id).value;}
+function dateAdd(iso,days){const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+days);return d.toISOString().slice(0,10);}
+function dateFmt(iso){return new Date(iso+"T12:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"});}
+function settingsFromForm(){return {
+ target_amount:Number(val("targetAmount")),initial_capital:Number(val("initialCapital")),
+ loan_per_person:Number(val("loanPerPerson")),back_per_person:Number(val("backPerPerson")),
+ start_date:val("startDate"),cycles:Number(val("cycles")),
+ deduction_one_date:val("deductionOneDate"),deduction_one_amount:Number(val("deductionOneAmount")),
+ deduction_two_date:val("deductionTwoDate"),deduction_two_amount:Number(val("deductionTwoAmount")),
+ extra_label:val("extraLabel"),extra_pnc_date:val("extraPncDate"),extra_back_date:val("extraBackDate")
+};}
+function fillSettings(s){
+ settings=s;
+ const map={targetAmount:"target_amount",initialCapital:"initial_capital",loanPerPerson:"loan_per_person",backPerPerson:"back_per_person",startDate:"start_date",cycles:"cycles",deductionOneDate:"deduction_one_date",deductionOneAmount:"deduction_one_amount",deductionTwoDate:"deduction_two_date",deductionTwoAmount:"deduction_two_amount",extraLabel:"extra_label",extraPncDate:"extra_pnc_date",extraBackDate:"extra_back_date"};
+ for(const [id,k] of Object.entries(map)) if(s[k]!==undefined)$(id).value=s[k];
+ // Pindahkan nilai bawaan jadwal lama ke tanggal PNC terbaru yang diminta.
+ if(s.extra_pnc_date==="2026-11-12" && s.extra_back_date==="2026-11-19"){
+  $("extraPncDate").value="2026-12-02";
+  $("extraBackDate").value="2026-12-04";
+ }
+ renderSchedule();
+}
+async function api(path,method="GET",body){const r=await fetch(path,{method,headers:headers(),...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Permintaan gagal.");return d;}
+$("connectBtn").onclick=async()=>{adminPassword=val("password").trim();if(!adminPassword)return msg("loginMsg","Masukkan password admin.","error");$("connectBtn").disabled=true;try{const [s]=await Promise.all([api("/api/settings")]);fillSettings(s.settings);await loadRecords();msg("loginMsg","Database terhubung. Pengaturan dan data berhasil dimuat.","success");}catch(e){msg("loginMsg",e.message,"error");}finally{$("connectBtn").disabled=false;}};
+$("reloadRecords").onclick=loadRecords;
+$("deleteAllRecords").onclick=async()=>{
+ if(!adminPassword)return msg("recordsMsg","Login admin terlebih dahulu.","error");
+ if(!records.length)return msg("recordsMsg","Tidak ada data peminjam untuk dihapus.","error");
+ const first=window.confirm(`PERINGATAN! Ini akan menghapus SELURUH ${records.length} data peminjam dan riwayat impor dari database. Penghapusan tidak dapat dibatalkan. Lanjutkan?`);
+ if(!first)return;
+ const confirmation=window.prompt('Ketik HAPUS TOTAL untuk mengonfirmasi penghapusan seluruh data:');
+ if(confirmation!=="HAPUS TOTAL")return msg("recordsMsg","Penghapusan dibatalkan. Teks konfirmasi tidak cocok.");
+ const button=$("deleteAllRecords");button.disabled=true;msg("recordsMsg","Menghapus seluruh data dari database…");
+ try{
+  const result=await api("/api/delete-all","DELETE",{confirmation});
+  parsed=null;$("preview").textContent="Belum ada data.";
+  $("saveRows").disabled=true;
+  await loadRecords();
+  msg("recordsMsg",`Berhasil menghapus ${result.deleted_records} data peminjam dan ${result.deleted_batches} riwayat impor. Pengaturan target dan simulasi tetap tersimpan.`,"success");
+ }catch(e){msg("recordsMsg",e.message,"error");}
+ finally{button.disabled=false;}
+};
+async function loadRecords(){const d=await api("/api/records");records=d.records||[];renderRecords();renderStats();}
+function renderStats(){const total=records.reduce((a,r)=>a+Number(r.principal_rupiah||0),0),bad=records.filter(r=>r.status==="galbay"),loss=bad.reduce((a,r)=>a+Number(r.principal_rupiah||0)+Number(r.interest_rupiah||0),0);$("sCount").textContent=records.length+" orang";$("sPrincipal").textContent=rupiah(total);$("sBad").textContent=bad.length+" orang";$("sLoss").textContent=rupiah(loss);}
+function renderRecords(){
+ if(!records.length){$("records").innerHTML='<p class="muted">Belum ada data peminjam.</p>';return;}
+ $("records").innerHTML=`<table><thead><tr><th>Nama</th><th>Pokok (Rp)</th><th>Tanggal pinjam</th><th>Jatuh tempo</th><th>Status</th><th>Bunga (Rp)</th><th>Aksi</th></tr></thead><tbody>${records.map(r=>`<tr data-id="${r.id}">
+<td><input data-k="borrower_name" value="${esc(r.borrower_name)}"></td>
+<td><input data-k="principal_rupiah" type="number" min="1" value="${Number(r.principal_rupiah)}"></td>
+<td><input data-k="loan_date" type="date" value="${r.loan_date||""}"></td>
+<td><input data-k="due_date" type="date" value="${r.due_date||""}"></td>
+<td><select data-k="status"><option value="active" ${r.status==="active"?"selected":""}>Aktif</option><option value="paid" ${r.status==="paid"?"selected":""}>Lunas</option><option value="galbay" ${r.status==="galbay"?"selected":""}>Galbay</option></select></td>
+<td><input data-k="interest_rupiah" type="number" min="0" value="${Number(r.interest_rupiah||0)}"></td>
+<td><button class="btn" data-save="${r.id}">Simpan</button></td></tr>`).join("")}</tbody></table>`;
+ $("records").querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>saveRecord(b.dataset.save));
+}
+async function saveRecord(id){const tr=$("records").querySelector(`tr[data-id="${id}"]`),payload={id};tr.querySelectorAll("[data-k]").forEach(el=>payload[el.dataset.k]=el.type==="number"?Number(el.value):el.value);try{await api("/api/update-record","PATCH",payload);msg("recordsMsg","Data peminjam berhasil diperbarui.","success");await loadRecords();}catch(e){msg("recordsMsg",e.message,"error");}}
+$("parseBtn").onclick=async()=>{if(!adminPassword)return msg("parseMsg","Hubungkan database dan login dahulu.","error");const text=val("source").trim();if(!text)return msg("parseMsg","Tempel daftar terlebih dahulu.","error");$("parseBtn").disabled=true;msg("parseMsg","Gemini sedang membaca daftar…");try{parsed={...await api("/api/parse","POST",{text}),source_text:text};renderPreview();$("saveRows").disabled=false;msg("parseMsg",`${parsed.records.length} baris terbaca. Periksa hasilnya sebelum menyimpan. ${parsed.notes||""}`,"success");}catch(e){msg("parseMsg",e.message,"error");}finally{$("parseBtn").disabled=false;}};
+function renderPreview(){const rows=parsed.records,total=rows.reduce((s,r)=>s+r.principal_rupiah,0);$("preview").innerHTML=`<table><thead><tr><th>Nama</th><th>Pokok</th><th>Status</th><th>Bunga</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td><input data-p="${i}" data-k="borrower_name" value="${esc(r.borrower_name)}"></td><td><input data-p="${i}" data-k="principal_rupiah" type="number" value="${r.principal_rupiah}"></td><td><select data-p="${i}" data-k="status"><option value="active" ${r.status==="active"?"selected":""}>Aktif</option><option value="paid" ${r.status==="paid"?"selected":""}>Lunas</option><option value="galbay" ${r.status==="galbay"?"selected":""}>Galbay</option></select></td><td><input data-p="${i}" data-k="interest_rupiah" type="number" value="${r.interest_rupiah||0}"></td></tr>`).join("")}</tbody></table><p><b>${rows.length} orang · ${rupiah(total)}</b></p>`;}
+$("saveRows").onclick=async()=>{if(!parsed)return;for(const el of $("preview").querySelectorAll("[data-p]")){const i=Number(el.dataset.p),k=el.dataset.k;parsed.records[i][k]=el.type==="number"?Number(el.value):el.value;}$("saveRows").disabled=true;try{const d=await api("/api/save","POST",{records:parsed.records,label:parsed.label,source_text:parsed.source_text,parsed_data:parsed});msg("saveMsg",`Tersimpan ${d.count} peminjam, total ${rupiah(d.total)}.`,"success");parsed=null;$("preview").textContent="Data sudah disimpan.";await loadRecords();}catch(e){msg("saveMsg",e.message,"error");$("saveRows").disabled=false;}};
+$("saveSettings").onclick=async()=>{try{const d=await api("/api/settings","POST",settingsFromForm());fillSettings(d.settings);msg("settingsMsg","Target dan pengaturan simulasi berhasil disimpan ke Supabase.","success");}catch(e){msg("settingsMsg",e.message,"error");}};
+$("recalc").onclick=renderSchedule;
+function renderSchedule(){
+ const s=settingsFromForm(),target=s.target_amount;let capital=s.initial_capital,rows=[],start=s.start_date;
+ const deductions={[s.deduction_one_date]:s.deduction_one_amount,[s.deduction_two_date]:s.deduction_two_amount};
+ for(let i=0;i<Math.min(Math.max(s.cycles||1,1),40);i++){
+  const backDate=dateAdd(start,2),people=Math.floor(capital/s.loan_per_person),disbursed=people*s.loan_per_person,left=capital-disbursed,gross=people*s.back_per_person,deduction=Number(deductions[backDate]||0),next=Math.max(0,gross+left-deduction);
+  rows.push({n:i+1,start,backDate,capital,people,disbursed,gross,deduction,next});capital=next;start=backDate;
+ }
+ $("schedule").innerHTML=`<table><thead><tr><th>Jenis</th><th>PUTAR / PNC</th><th>BACK</th><th>Modal tersedia</th><th>Orang</th><th>Disalurkan</th><th>Hasil BACK</th><th>Potongan</th><th>Modal berikutnya</th></tr></thead><tbody><tr><td><span class="pill">Jadwal tambahan</span><br><b>${esc(s.extra_label||"PNC")}</b></td><td>${s.extra_pnc_date?dateFmt(s.extra_pnc_date):"-"}</td><td>${s.extra_back_date?dateFmt(s.extra_back_date):"-"}</td><td colspan="6">Masuk rekap sebagai PNC tanggal 2 Desember 2026 dengan jatuh tempo 4 Desember 2026. Dicatat terpisah dan tidak mengubah proyeksi modal.</td></tr>${rows.map(r=>`<tr><td>Simulasi ${r.n}</td><td>${dateFmt(r.start)}</td><td>${dateFmt(r.backDate)}</td><td>${rupiah(r.capital)}</td><td>${r.people.toLocaleString("id-ID")}</td><td>${rupiah(r.disbursed)}</td><td>${rupiah(r.gross)}</td><td>${rupiah(r.deduction)}</td><td><b>${rupiah(r.next)}</b></td></tr>`).join("")}</tbody></table>`;
+ const final=rows.at(-1)?.next||capital;$("sFinal").textContent=rupiah(final);const pct=target>0?Math.min(100,final/target*100):0;$("targetProgressText").textContent=pct.toFixed(1)+"%";$("targetProgressBar").style.width=pct+"%";$("targetStatus").textContent=final>=target?"Target modal tercapai pada akhir proyeksi.":`Masih kurang ${rupiah(target-final)} dari target.`;$("simulationNote").textContent=`Dengan pengaturan saat ini, proyeksi modal setelah ${rows.length} putaran adalah ${rupiah(final)}. Proyeksi mengasumsikan semua peminjam membayar penuh; status galbay di tabel peminjam tidak otomatis dipotong dari arus kas simulasi. Tanggal BACK terakhir: ${rows.length?dateFmt(rows.at(-1).backDate):"-"}.`;
+}
+$("targetAmount").addEventListener("input",renderSchedule);
+["initialCapital","loanPerPerson","backPerPerson","startDate","cycles","deductionOneDate","deductionOneAmount","deductionTwoDate","deductionTwoAmount","extraLabel","extraPncDate","extraBackDate"].forEach(id=>$(id).addEventListener("input",renderSchedule));
+</script></body></html>
